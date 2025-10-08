@@ -18,7 +18,7 @@ export default function AddIntegrationModal({ onClose, onSuccess }: { onClose: (
     }
 
     try {
-      const response = await fetch("https://imrabo.onrender.com/integration", {
+      const response = await fetch("https://sensic.onrender.com/integration", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

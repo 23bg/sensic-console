@@ -1,86 +1,107 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { API } from "@/api/api-constants";
+import { useAppDispatch, useAppSelector } from "@/hooks/redux.hook";
+import { resetPassword, clearError, clearMessage } from "@/store/auth.store";
+import ROUTES from "@/constant/route.constant";
 
 const ResetPasswordScreen: React.FC = () => {
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const handleResetPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+  const { loading, error, message } = useAppSelector((state) => state.auth);
 
-    try {
-      const response = await fetch(API.AUTH.RESET_PASSWORD, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
+  const [searchParams] = useSearchParams();
+  
+  const token = searchParams.get("token") || "";
 
-      const data = await response.json();
 
-      if (response.ok) {
-        toast.success("Password reset link sent to your email.");
-        navigate("/login");
-      } else {
-        setError(data.msg || "Failed to send reset link.");
-        toast.error(data.msg || "Reset failed.");
-      }
-    } catch (error) {
-      setError("Something went wrong. Please try again.");
-      toast.error("Something went wrong.");
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    if (!token) {
+      toast.error("Reset token is missing.");
+      navigate(ROUTES.LOG_IN);
     }
+  }, [token, navigate]);
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+      dispatch(clearError());
+    }
+  }, [error, dispatch]);
+
+  useEffect(() => {
+    if (message) {
+      toast.success(message);
+      dispatch(clearMessage());
+      navigate(ROUTES.LOG_IN);
+    }
+  }, [message, dispatch, navigate]);
+
+  const handleResetPassword = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!newPassword) {
+      toast.error("Please enter a new password.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match.");
+      return;
+    }
+
+    dispatch(resetPassword({ token, newPassword }));
   };
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-sm">
-        <div className="flex flex-col gap-6">
-          <form onSubmit={handleResetPassword} className="space-y-6">
-            <div className="flex flex-col items-center gap-2">
-              <h1 className="text-xl font-bold">Reset Password</h1>
-              <p className="text-sm text-muted-foreground text-center">
-                Enter your registered email and we'll send you a reset link.
-              </p>
+        <form onSubmit={handleResetPassword} className="space-y-6">
+          <div className="flex flex-col items-center gap-2">
+            <h1 className="text-xl font-bold">Reset Password</h1>
+            <p className="text-sm text-muted-foreground text-center">
+              Enter your new password to reset your account password.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <div className="grid gap-2">
+              <Label htmlFor="new-password">New Password</Label>
+              <Input
+                id="new-password"
+                type="password"
+                placeholder="New password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+                disabled={loading}
+              />
             </div>
 
-            <div className="space-y-4">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-
-              {error && <p className="text-sm text-red-500">{error}</p>}
-
-              <Button type="submit" className="w-full" disabled={!email || loading}>
-                {loading ? "Sending..." : "Send Reset Link"}
-              </Button>
+            <div className="grid gap-2">
+              <Label htmlFor="confirm-password">Confirm Password</Label>
+              <Input
+                id="confirm-password"
+                type="password"
+                placeholder="Confirm new password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                disabled={loading}
+              />
             </div>
 
-            <div className="text-center text-sm">
-              Remembered your password?{" "}
-              <a href="/login" className="underline underline-offset-4">
-                Log in
-              </a>
-            </div>
-          </form>
-        </div>
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Resetting..." : "Reset Password"}
+            </Button>
+          </div>
+        </form>
 
         {/* Fixed Bottom Footer */}
         <div className="fixed bottom-0 left-0 w-full bg-white shadow-md p-4">

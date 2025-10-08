@@ -1,8 +1,6 @@
-/* eslint-disable unused-imports/no-unused-vars */
 "use client";
 
 import * as React from "react";
-import { ColumnDef } from "@tanstack/react-table";
 import {
   getCoreRowModel,
   getFilteredRowModel,
@@ -14,47 +12,40 @@ import {
   VisibilityState,
 } from "@tanstack/react-table";
 import { Building2, Plus } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState, AppDispatch } from "@/store"; // ✅ make sure RootState & AppDispatch are exported from store
 
-import { useAppDispatch, useAppSelector } from "@/store/hook";
-import { getMerchantList } from "@/store/slices/merchant-slice";
-import { MerchantTypes } from "@/types/merchant-types";
-import { ROUTES } from "@/constants/route-constants";
-import { Badge } from "@/components/ui/badge";
-import { ListPageWrapper } from "@/components/custom/PageWrapper";
-import TableComponent from "./TableComponent";
 import { Button } from "@/components/ui/button";
-import CommonPaginationControls from "@/components/custom/table/common-pagination";
-import { ColumnVisibilityDropdown } from "@/components/custom/table/common-visibility-dropdown";
+import { ListPageWrapper } from "@/components/custom/page-wrapper";
+import CommonTableComponent from "@/components/common/common-table-component";
+import { getDeviceColumns } from "./device-column";
+import { DeviceType } from "@/types/device.type";
+import { fetchDevices } from "@/store/device.store";
 
-export function MerchantTable() {
-  const dispatch = useAppDispatch();
-  const { list, loading, error, totalPages, total } = useAppSelector(
-    (state) => state.merchant,
+export function DeviceTable() {
+  const dispatch = useDispatch<AppDispatch>();
+
+  // ✅ Redux state
+  const { devices: list, loading, error } = useSelector(
+    (state: RootState) => state.device
   );
 
+  // Local state for sorting, filtering, pagination, etc.
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    [],
-  );
-  const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>({ id: false });
-  const [rowSelection, setRowSelection] = React.useState({});
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({ id: false });
   const [pageIndex, setPageIndex] = React.useState(0);
-  const [pageSize, setPageSize] = React.useState(10);
-
+  const [pageSize] = React.useState(10);
   const [inputQuery, setInputQuery] = React.useState("");
   const [searchQuery, setSearchQuery] = React.useState("");
-  const [sortBy, setSortBy] = React.useState("merchantName");
-  const [sortOrder, setSortOrder] = React.useState("asc");
   const [delayedRender, setDelayedRender] = React.useState(false);
 
+  // ✅ Fetch devices on mount
   React.useEffect(() => {
-    dispatch(
-      getMerchantList({ pageIndex, pageSize, searchQuery, sortBy, sortOrder }),
-    );
-  }, [dispatch, pageIndex, pageSize, sortBy, sortOrder, searchQuery]);
+    dispatch(fetchDevices());
+  }, [dispatch]);
 
-  // Debounced search
+  // Debounce search input
   React.useEffect(() => {
     const timeout = setTimeout(() => {
       setSearchQuery(inputQuery);
@@ -62,105 +53,25 @@ export function MerchantTable() {
     return () => clearTimeout(timeout);
   }, [inputQuery]);
 
-  // Delayed render for smoother experience
+  // Delayed render for smoother UX
   React.useEffect(() => {
     const timer = setTimeout(() => setDelayedRender(true), 800);
     return () => clearTimeout(timer);
   }, []);
 
-  const columns: ColumnDef<MerchantTypes>[] = [
-    {
-      header: "S. No.",
-      cell: ({ row }) => row.index + 1 + pageIndex * pageSize,
-      enableHiding: false,
-    },
-    {
-      accessorKey: "id",
-      header: "Merchant ID",
-      cell: ({ row }) => (
-        <div className="font-mono text-sm text-muted-foreground">
-          {row.getValue("id")}
-        </div>
-      ),
-      enableHiding: false,
-    },
-    {
-      accessorKey: "merchantName",
-      header: "Merchant Name",
-      cell: ({ row }) => (
-        <div className="font-medium text-foreground hover:text-primary transition-colors cursor-pointer">
-          {row.getValue("merchantName") || "N/A"}
-        </div>
-      ),
-    },
-    {
-      accessorKey: "typeOfBusiness",
-      header: "Type of Business",
-      cell: ({ row }) => (
-        <Badge variant="outline" className="text-xs">
-          {row.getValue("typeOfBusiness") || "N/A"}
-        </Badge>
-      ),
-    },
-    {
-      accessorKey: "address.city",
-      header: "City",
-      cell: ({ row }) => (
-        <div className="flex items-center gap-1">
-          <Building2 className="h-3 w-3 text-muted-foreground" />
-          <span>{row.original.address?.city || "N/A"}</span>
-        </div>
-      ),
-    },
-    {
-      accessorKey: "address.pincode",
-      header: "Pin Code",
-      cell: ({ row }) => (
-        <div className="font-mono text-sm">
-          {row.original.address?.pincode || "N/A"}
-        </div>
-      ),
-    },
-    {
-      accessorKey: "email",
-      header: "Email",
-      cell: ({ row }) => {
-        const email = row.getValue("email");
-        return typeof email === "string" && email.length > 0 ? (
-          <div className="text-primary hover:text-primary/80 transition-colors cursor-pointer">
-            {email}
-          </div>
-        ) : (
-          <span className="text-muted-foreground">N/A</span>
-        );
-      },
-    },
-    {
-      accessorKey: "isVerified",
-      header: "Status",
-      cell: ({ row }) => {
-        const isVerified = row.getValue("isVerified");
-        return isVerified ? (
-          <Badge variant="default" className="bg-green-500 hover:bg-green-600 transition-colors">
-            Verified
-          </Badge>
-        ) : (
-          <Badge variant="secondary" className="text-orange-600 border-orange-200">
-            Pending
-          </Badge>
-        );
-      },
-    },
-  ];
+  // Columns definition for devices
+  const columns = getDeviceColumns(pageIndex, pageSize);
 
+  // Filter data locally by searchQuery
   const filteredData = React.useMemo(() => {
     if (!searchQuery) return list;
-    return list.filter((merchant) =>
-      merchant.merchantName.toLowerCase().includes(searchQuery.toLowerCase()),
+    return list.filter((device: DeviceType) =>
+      device.deviceId?.toLowerCase().includes(searchQuery.toLowerCase())
     );
   }, [searchQuery, list]);
 
-  const table = useReactTable<MerchantTypes>({
+  // Setup TanStack table instance
+  const table = useReactTable<DeviceType>({
     data: filteredData || [],
     columns,
     getCoreRowModel: getCoreRowModel(),
@@ -170,84 +81,64 @@ export function MerchantTable() {
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
     manualPagination: true,
-    pageCount: totalPages ?? -1,
+    pageCount: Math.ceil(filteredData.length / pageSize),
     state: {
       sorting,
       columnFilters,
       columnVisibility,
-      rowSelection,
       pagination: { pageIndex, pageSize },
     },
   });
 
-
   return (
     <ListPageWrapper
-      title="Merchants"
-      subtitle="Manage and view all registered merchants"
-      createHref={ROUTES.MERCHANT.CREATE}
-      showInitialLoadingOnly
-      createLabel="Add Merchant"
+      title="Devices"
+      subtitle="Manage and view all registered devices"
+      createHref="/devices/create"
+      createLabel="Add Device"
       showSearch={true}
-      // onFilterClick={() => { }}
-      // showFilters
-      onExport={() => { }}
-      onRefresh={() => { }}
-      showExport
-      dropdownSlot={<ColumnVisibilityDropdown table={table} />}
-      showRefresh
-      showBackButton
-      searchPlaceholder="Search merchants..."
+      searchPlaceholder="Search devices..."
       searchValue={inputQuery}
       onSearchChange={setInputQuery}
       isLoading={loading || !delayedRender}
       error={error}
-      onRetry={() => dispatch(getMerchantList({ pageIndex, pageSize, searchQuery, sortBy, sortOrder }))}
+      onRetry={() => dispatch(fetchDevices())}
+      showExport
+      showRefresh
+      showBackButton
+      showInitialLoadingOnly
     >
       <div className="space-y-4">
-
-
-        {/* Table Display */}
         {table.getRowModel().rows.length > 0 ? (
           <>
-            <div className="w-full overflow-x-auto border rounded-lg shadow-sm bg-white">
-              <div className="min-w-[900px]">
-                <TableComponent table={table} columns={columns} />
+            <div className="w-full overflow-x-auto border rounded-lg shadow-sm">
+              <div className="min-w-[700px]">
+                <CommonTableComponent table={table} columns={columns} />
               </div>
             </div>
 
-            {/* Enhanced Pagination */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <CommonPaginationControls
-                pageIndex={pageIndex}
-                totalPages={Math.ceil(filteredData.length / pageSize)}
-                onPageChange={(newIndex) => setPageIndex(newIndex)}
-              />
               <div className="text-sm text-muted-foreground">
                 Page {pageIndex + 1} of {Math.ceil(filteredData.length / pageSize)}
               </div>
             </div>
-           
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground rounded-lg  border-gray-300">
+          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground rounded-lg">
             <div className="text-center mb-6">
-              <div className="mx-auto h-16 w-16 text-gray-400 mb-4">
+              <div className="mx-auto h-16 w-16 mb-4">
                 <Building2 className="h-full w-full" />
               </div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No Merchant found</h3>
-              <p className="text-sm text-gray-600 max-w-sm">
-                {searchQuery ? 'Try adjusting your search terms.' : 'Get started by inviting your first user.'}
+              <h3 className="text-lg font-medium mb-2">No Devices found</h3>
+              <p className="text-sm max-w-sm">
+                {searchQuery ? "Try adjusting your search terms." : "Get started by adding a new device."}
               </p>
             </div>
-            <Link href={ROUTES.MERCHANT.CREATE}>
-              <Button className="flex items-center gap-2">
-                <Plus className="h-4 w-4" />
-                Add Merchant
-              </Button>
-            </Link>
+            <Button className="flex items-center gap-2">
+              <Plus className="h-4 w-4" />
+              Add Device
+            </Button>
           </div>
         )}
       </div>

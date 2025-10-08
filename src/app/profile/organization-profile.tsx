@@ -1,6 +1,5 @@
-import CustomeFooter from '@/components/custom/footer'
+
 import { Button } from '@/components/ui/button'
-import React from 'react'
 
 export default function OrganizationProfileScreen() {
   return (
@@ -10,10 +9,10 @@ export default function OrganizationProfileScreen() {
       <div className="flex items-center gap-6">
         <img src="/logo-placeholder.png" alt="Org Logo" className="w-20 h-20 rounded-lg" />
         <div>
-          <h1 className="text-2xl font-bold">Imrabo Technologies</h1>
+          <h1 className="text-2xl font-bold">sensic Technologies</h1>
           <p className="text-sm text-muted-foreground">Innovating Real-Time Environmental Monitoring</p>
           <div className="mt-2 flex gap-4">
-            <a href="https://imrabo.com" className="text-blue-600 hover:underline">imrabo.com</a>
+            <a href="https://sensic.com" className="text-blue-600 hover:underline">sensic.com</a>
             <span>📍 Pune, India</span>
             <Button size="sm" variant="outline">Follow</Button>
           </div>
@@ -24,7 +23,7 @@ export default function OrganizationProfileScreen() {
       <section>
         <h2 className="text-lg font-semibold">About</h2>
         <p className="text-sm text-gray-700 mt-2">
-          Imrabo is a smart tech company focused on pollution control and AI+IoT automation systems. 
+          sensic is a smart tech company focused on pollution control and AI+IoT automation systems.
           We build scalable solutions for real-time data monitoring, analysis, and automation.
         </p>
         <ul className="mt-4 text-sm text-muted-foreground space-y-1">
@@ -62,7 +61,6 @@ export default function OrganizationProfileScreen() {
           </div>
         </div>
       </section>
-      <CustomeFooter/>
     </div>
 
   )

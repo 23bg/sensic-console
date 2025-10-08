@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState, useEffect } from "react";
@@ -5,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectTrigger, SelectValue, SelectItem, SelectContent } from "@/components/ui/select";
+import { Select, SelectTrigger, SelectItem, SelectContent } from "@/components/ui/select";
 import { ArrowDown } from "lucide-react";
 
 // Define the structure for device modal properties
@@ -86,7 +87,7 @@ export function DeviceModal({
             <Select
               value={device.deviceType}
               onValueChange={(value) => setDevice({ ...device, deviceType: value })}
-              // className="dark:bg-zinc-700 dark:text-zinc-100 dark:border-zinc-600"
+            // className="dark:bg-zinc-700 dark:text-zinc-100 dark:border-zinc-600"
             >
               <SelectTrigger className="bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-600 focus:ring-2 focus:ring-blue-600 dark:focus:ring-blue-500">
                 {device.deviceType ? device.deviceType : "Select a Model"}

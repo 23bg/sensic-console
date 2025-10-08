@@ -4,52 +4,67 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAppDispatch, useAppSelector } from "@/hooks/redux.hook";
+import { clearError, signup } from "@/store/auth.store";
+import ROUTES from "@/constant/route.constant";
 
 const SignUpScreen: React.FC = () => {
   const [name, setName] = useState("");
-  const [password, setPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+
+  // Read loading, error, message, accessToken from auth state
+  const { loading, error, message, accessToken } = useAppSelector((state) => state.auth);
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
     if (token) {
-      navigate("/dashboard");
+      navigate(ROUTES.ROOT);
     }
   }, [navigate]);
 
-  const handleSignup = async (e: React.FormEvent) => {
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+      dispatch(clearError());
+    }
+  }, [error, dispatch]);
+
+  useEffect(() => {
+    if (message && accessToken) {
+      toast.success(message);
+      // Store token & email for next step
+      sessionStorage.setItem("token", accessToken);
+      sessionStorage.setItem("email", email);
+      navigate(ROUTES.VERIFICATION);
+    }
+  }, [message, accessToken, navigate, email]);
+
+  const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email) {
+
+    if (!name || !email || !password) {
       toast.error("Please fill all fields.");
       return;
     }
-
-    setLoading(true);
-    try {
-      const response = await fetch(`https://imrabo.onrender.com/auth/sign-up`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        toast.success("OTP sent to your email!");
-        sessionStorage.setItem("email", email);
-        navigate("/verification");
-      } else {
-        toast.error(data.msg || "Signup failed.");
-      }
-    } catch (error) {
-      toast.error("Something went wrong.");
-    } finally {
-      setLoading(false);
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match.");
+      return;
     }
+
+    dispatch(
+      signup({
+        email,
+        password,
+        fullName: name,
+        phoneNumber,
+        role: "user",
+      })
+    );
   };
 
   return (
@@ -74,6 +89,18 @@ const SignUpScreen: React.FC = () => {
                     required
                   />
                 </div>
+
+                <div className="grid gap-2">
+                  <Label htmlFor="phoneNumber">Phone Number</Label>
+                  <Input
+                    id="phoneNumber"
+                    type="tel"
+                    placeholder="+1 234 567 8901"
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                  />
+                </div>
+
                 <div className="grid gap-2">
                   <Label htmlFor="email">Email</Label>
                   <Input
@@ -85,8 +112,9 @@ const SignUpScreen: React.FC = () => {
                     required
                   />
                 </div>
+
                 <div className="grid gap-2">
-                  <Label htmlFor="email">Password</Label>
+                  <Label htmlFor="password">Password</Label>
                   <Input
                     id="password"
                     type="password"
@@ -96,17 +124,19 @@ const SignUpScreen: React.FC = () => {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
+
                 <div className="grid gap-2">
-                  <Label htmlFor="email">Confirm Password</Label>
+                  <Label htmlFor="confirmPassword">Confirm Password</Label>
                   <Input
-                    id="password"
+                    id="confirmPassword"
                     type="password"
-                    placeholder="Password"
+                    placeholder="Confirm Password"
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                   />
                 </div>
+
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? "Sending OTP..." : "Sign Up"}
                 </Button>
@@ -128,11 +158,19 @@ const SignUpScreen: React.FC = () => {
         <div className="text-center text-xs text-muted-foreground">
           <p>
             By clicking continue, you agree to our <br />
-            <Button variant="link" size="sm" className="text-xs text-black dark:text-white">
+            <Button
+              variant="link"
+              size="sm"
+              className="text-xs text-black dark:text-white"
+            >
               Terms of Service
-            </Button>
-            and
-            <Button variant="link" size="sm" className="text-xs text-black dark:text-white">
+            </Button>{" "}
+            and{" "}
+            <Button
+              variant="link"
+              size="sm"
+              className="text-xs text-black dark:text-white"
+            >
               Privacy Policy
             </Button>
           </p>

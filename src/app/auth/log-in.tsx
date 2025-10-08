@@ -4,125 +4,166 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { API } from '@/api/api-constants'
+import { login, clearError, clearMessage, sendLoginOtp } from "@/store/auth.store";
+import { useAppDispatch, useAppSelector } from "@/hooks/redux.hook";
+import ROUTES from "@/constant/route.constant";
 
-const LogInScreen: React.FC = () => { 
-  const [password, setPassword] = useState("")
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+const LogInScreen: React.FC = () => {
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isOtpMode, setIsOtpMode] = useState(false);
+
+  const { user, loading, accessToken, error, message } = useAppSelector((state) => state.auth);
+
+  console.log(accessToken)
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
     if (token) {
-      navigate("/dashboard");
+      navigate(ROUTES.ROOT);
     }
   }, [navigate]);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+  useEffect(() => {
+    if (user?.email && accessToken) {
+      sessionStorage.setItem("token", accessToken);
+      sessionStorage.setItem("email", user.email);
+      navigate(ROUTES.ROOT);
+    }
+  }, [user, accessToken, navigate]);
 
-    try {
-      const response = await fetch(API.AUTH.LOGIN, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
 
-      const data = await response.json();
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+      dispatch(clearError());
+    }
+  }, [error, dispatch]);
 
-      if (response.ok) {
-        toast.success("OTP sent! Please verify your email.");
+  useEffect(() => {
+    if (message) {
+      toast.success(message);
+      dispatch(clearMessage());
+
+      if (isOtpMode) {
+        // OTP sent, navigate to verification page
         sessionStorage.setItem("email", email);
-        navigate("/verification");
-      } else {
-        setError(data.msg || "Login failed. Please try again.");
-        toast.error(data.msg || "Login failed.");
+        navigate(ROUTES.VERIFICATION);
       }
-    } catch (error) {
-      setError("Something went wrong. Please try again.");
-      toast.error("Something went wrong.");
-    } finally {
-      setLoading(false);
+    }
+  }, [message, dispatch, navigate, email, isOtpMode]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!email) {
+      toast.error("Please enter your email");
+      return;
+    }
+
+    if (isOtpMode) {
+      dispatch(sendLoginOtp({ email }));
+    } else {
+      if (!password) {
+        toast.error("Please enter your password");
+        return;
+      }
+      dispatch(login({ email, password }));
     }
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col gap-6">
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="flex flex-col items-center gap-2">
-              <a
-                href="#"
-                aria-label="Imrabo Logo"
-                className="flex flex-col items-center gap-2 font-medium"
-              >
-                <div className="flex h-8 w-8 items-center justify-center rounded-md">
-                  {/* Add your logo icon here */}
-                </div>
-                <span className="sr-only">Imrabo</span>
-              </a>
-              <h1 className="text-xl font-bold">Welcome to Imrabo</h1>
-            </div>
+    <div className="flex min-h-screen w-full items-center justify-center bg-gray-50 p-6 md:p-10">
+      <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-8">
+        <div className="flex flex-col items-center gap-4 mb-6">
+          <a
+            href="#"
+            aria-label="sensic Logo"
+            className="flex items-center gap-2 font-semibold text-2xl text-indigo-600"
+          >
+            {/* Your Logo SVG/Icon can go here */}
+            <span>sensic</span>
+          </a>
+          <h1 className="text-2xl font-bold">
+            {isOtpMode ? "Login with OTP" : "Sign in to your account"}
+          </h1>
+        </div>
 
-            <div className="space-y-4">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="email">Password</Label>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <Label htmlFor="email" className="block mb-1 font-medium text-gray-700">
+              Email
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
+              required
+              className="w-full"
+            />
+          </div>
+
+          {!isOtpMode && (
+            <>
+              <div>
+                <Label htmlFor="password" className="block mb-1 font-medium text-gray-700">
+                  Password
+                </Label>
                 <Input
                   id="password"
                   type="password"
-                  placeholder="Password"
-                  required
+                  placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading}
+                  required
+                  className="w-full"
                 />
               </div>
 
-              {error && <p className="text-sm text-red-500">{error}</p>}
+              <div className="text-right">
+                <a
+                  href="/forgot-password"
+                  className="text-sm text-indigo-600 hover:text-indigo-800 underline"
+                >
+                  Forgot password?
+                </a>
+              </div>
+            </>
+          )}
 
-              <Button type="submit" className="w-full" disabled={!email || loading}>
-                {loading ? "Logging in..." : "Login"}
-              </Button>
-            </div>
+          <Button
+            type="submit"
+            className="w-full py-2"
+            disabled={loading}
+          >
+            {loading ? (isOtpMode ? "Sending OTP..." : "Logging in...") : (isOtpMode ? "Send OTP" : "Login")}
+          </Button>
+        </form>
 
-            <div className="text-center text-sm">
-              Don&apos;t have an account?{" "}
-              <a href="/sign-up" className="underline underline-offset-4">
-                Sign up
-              </a>
-            </div>
-          </form>
+        <div className="mt-6 text-center text-sm text-gray-600">
+          {isOtpMode ? "Want to login with password? " : "Or login with OTP instead? "}
+          <button
+            type="button"
+            onClick={() => setIsOtpMode(!isOtpMode)}
+            className="text-indigo-600 hover:text-indigo-800 underline font-medium"
+            disabled={loading}
+          >
+            {isOtpMode ? "Use password" : "Use OTP"}
+          </button>
         </div>
 
-        {/* Fixed Bottom Footer */}
-        <div className="fixed bottom-0 left-0 w-full bg-white shadow-md p-4">
-          <div className="text-center text-xs text-muted-foreground">
-            <p>
-              By clicking continue, you agree to our <br />
-              <Button variant="link" size="sm" className="text-xs text-black dark:text-white">
-                Terms of Service
-              </Button>{" "}
-              and{" "}
-              <Button variant="link" size="sm" className="text-xs text-black dark:text-white">
-                Privacy Policy
-              </Button>
-            </p>
-          </div>
+        <div className="mt-6 text-center text-sm text-gray-600">
+          Don't have an account?{" "}
+          <a href="/sign-up" className="underline text-indigo-600 hover:text-indigo-800 font-medium">
+            Sign up
+          </a>
         </div>
       </div>
     </div>

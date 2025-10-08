@@ -1,4 +1,4 @@
-import React, {  useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
@@ -8,54 +8,66 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { useAppDispatch, useAppSelector } from "@/hooks/redux.hook";
+import { loginWithOtp, clearError, clearMessage } from "@/store/auth.store";
+import ROUTES from "@/constant/route.constant";
 
 const VerificationScreen: React.FC = () => {
   const [otp, setOtp] = useState("");
-  const [email, ] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState("");
+
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-//   useEffect(() => {
-//     const storedEmail = sessionStorage.getItem("email");
-//     if (!storedEmail) {
-//       toast.error("No email found. Redirecting...");
-//       navigate("/"); // Redirect to login if no email
-//     } else {
-//       setEmail(storedEmail);
-//     }
-//   }, [navigate]);
+  const { accessToken, loading, error, message, user } = useAppSelector((state) => state.auth);
 
-  const handleVerify = async (e: React.FormEvent) => {
+  // Load email from sessionStorage on mount
+  useEffect(() => {
+    const storedEmail = sessionStorage.getItem("email");
+    if (!storedEmail) {
+      toast.error("No email found. Redirecting to login...");
+      navigate(ROUTES.LOG_IN);
+    } else {
+      setEmail(storedEmail);
+      // Optionally: You can dispatch sendLoginOtp here if you want OTP sent on mount
+      // dispatch(sendLoginOtp({ email: storedEmail }));
+    }
+  }, [navigate]);
+
+  // Handle Redux error messages
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+      dispatch(clearError());
+    }
+  }, [error, dispatch]);
+
+  // Handle Redux success messages
+  useEffect(() => {
+    if (message) {
+      toast.success(message);
+      dispatch(clearMessage());
+    }
+  }, [message, dispatch]);
+
+  // Redirect on successful login
+  useEffect(() => {
+    if (user && user.email) {
+      sessionStorage.setItem("token", accessToken || "");
+      sessionStorage.removeItem("email");
+      navigate(ROUTES.ROOT);
+    }
+  }, [user, navigate]);
+
+  const handleVerify = (e: React.FormEvent) => {
     e.preventDefault();
-    if (otp.length !== 4) {
-      toast.error("OTP must be 4 digits.");
+
+    if (otp.length !== 6) {
+      toast.error("OTP must be 6 digits.");
       return;
     }
 
-    setLoading(true);
-
-    try {
-      const response = await fetch(`https://imrabo.onrender.com/auth/verify`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        toast.success("✅ Login successful!");
-        sessionStorage.setItem("token", data.token);
-        sessionStorage.removeItem("email");
-        navigate("/dashboard");
-      } else {
-        toast.error(data.msg || "Invalid OTP. Try again.");
-      }
-    } catch  {
-      toast.error("❌ Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
+    dispatch(loginWithOtp({ email, otp }));
   };
 
   return (
@@ -63,30 +75,24 @@ const VerificationScreen: React.FC = () => {
       <Toaster />
       <div className="w-full max-w-sm text-center">
         <h1 className="text-xl font-bold">Enter OTP</h1>
-        <p className="text-sm text-gray-600">A 4-digit code was sent to {email}</p>
+        <p className="text-sm text-gray-600">A 6-digit code was sent to {email}</p>
 
         <form onSubmit={handleVerify} className="mt-6 space-y-6 w-full flex flex-col items-center">
-          <InputOTP maxLength={4} value={otp} onChange={setOtp}>
-            <InputOTPGroup><InputOTPSlot index={0} /></InputOTPGroup>
-            <InputOTPGroup><InputOTPSlot index={1} /></InputOTPGroup>
-            <InputOTPGroup><InputOTPSlot index={2} /></InputOTPGroup>
-            <InputOTPGroup><InputOTPSlot index={3} /></InputOTPGroup>
+          <InputOTP maxLength={6} value={otp} onChange={setOtp}>
+            {[0,1,2,3,4,5].map(i => (
+              <InputOTPGroup key={i}>
+                <InputOTPSlot index={i} />
+              </InputOTPGroup>
+            ))}
           </InputOTP>
 
-          <Button type="submit" className="w-full max-w-sm" disabled={otp.length !== 4 || loading}>
+          <Button type="submit" className="w-full max-w-sm" disabled={otp.length !== 6 || loading}>
             {loading ? "Verifying..." : "Verify OTP"}
           </Button>
         </form>
 
-        <p className="text-sm mt-4">
-          Didn't receive the code?{" "}
-          <button
-            onClick={() => toast.info("Resending OTP...")}
-            className="underline text-blue-600 hover:text-blue-800"
-          >
-            Resend
-          </button>
-        </p>
+        {/* Removed resend button completely */}
+
       </div>
 
       {/* Fixed Bottom Footer */}

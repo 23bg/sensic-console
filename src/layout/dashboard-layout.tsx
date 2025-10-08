@@ -31,7 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
-import ROUTES from "@/routes/constants-routes";
+import ROUTES from "@/constant/route.constant";
 
 export default function DashboardLayout() {
   const navigate = useNavigate();
@@ -113,13 +113,13 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex items-center gap-3">
-          <Link to={ROUTES.PROFILE_ORG}>
-          <Button variant="ghost">
-                <Building className="h-5 w-5" /> 
-            </Button>
-          </Link>
+            <Link to={ROUTES.PROFILE_ORG}>
+              <Button variant="ghost">
+                <Building className="h-5 w-5" />
+              </Button>
+            </Link>
             <div className="h-5 w-1">
-            <Separator orientation="vertical" />
+              <Separator orientation="vertical" />
             </div>
             <Button variant="ghost" size="icon" onClick={toggleTheme}>
               {isDarkMode ? (
@@ -128,7 +128,7 @@ export default function DashboardLayout() {
                 <MoonIcon className="h-5 w-5 text-blue-500" />
               )}
             </Button>
-          
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full">
@@ -143,7 +143,7 @@ export default function DashboardLayout() {
                       Profile
                     </DropdownMenuItem>
                   </Link>
-                  <Link to={ROUTES.SETTING}>
+                  <Link to={ROUTES.SETTINGS}>
                     <DropdownMenuItem>
                       <Settings className="mr-2 h-4 w-4" />
                       Settings
@@ -160,13 +160,13 @@ export default function DashboardLayout() {
           </div>
         </header>
 
-        <main  className='overflow-hidden'>
+        <main className='overflow-hidden'>
           <ScrollArea className="h-screen">
             <Outlet />
           </ScrollArea>
         </main>
 
-      
+
       </SidebarInset>
     </SidebarProvider>
   );

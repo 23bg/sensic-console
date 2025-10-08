@@ -118,16 +118,6 @@ export default function PageWrapper({
     }
   };
 
-  //   if (isLoading && (!showInitialLoadingOnly || !hasLoadedOnce.current)) {
-  //   return (
-  //     <div className="flex items-center justify-center min-h-[400px]">
-  //       <div className="text-center space-y-4">
-  //         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-  //         <p className="text-muted-foreground">Loading...</p>
-  //       </div>
-  //     </div>
-  //   );
-  // }
   if (isLoading && (!showInitialLoadingOnly || !hasLoadedOnce.current)) {
     // Default skeleton grid size
     const rows = 4;
@@ -136,19 +126,19 @@ export default function PageWrapper({
       <div className={`space-y-6 ${className}`}>
         <div className={`flex justify-between items-center ${headerClassName}`}>
           <div className="space-y-2">
-            <Skeleton className="h-14 w-48 bg-zinc-200" />
-            <Skeleton className="h-10 w-64 bg-zinc-200" />
+            <Skeleton className="h-14 w-48" />
+            <Skeleton className="h-10 w-64" />
           </div>
           <div className="flex gap-2">
-            <Skeleton className="h-16 w-32 bg-zinc-200" />
-            <Skeleton className="h-16 w-10 bg-zinc-200" />
+            <Skeleton className="h-16 w-32" />
+            <Skeleton className="h-16 w-10" />
           </div>
         </div>
         <div className="space-y-2">
           {[...Array(rows)].map((_, rowIdx) => (
             <div key={rowIdx} className="grid grid-cols-1 ">
               {[...Array(columns)].map((_, colIdx) => (
-                <Skeleton key={colIdx} className="h-10 w-full bg-zinc-200" />
+                <Skeleton key={colIdx} className="h-10 w-full" />
               ))}
             </div>
           ))}
@@ -246,7 +236,7 @@ export default function PageWrapper({
                 <Button
                   // variant="outline"
                   onClick={onFilterClick}
-                  className="flex items-center gap-2 bg-white text-black border-grey-700 border shadow-xs hover:text-white"
+                  className="flex items-center gap-2  border shadow-xs hover:text-white"
                 >
                   <Filter className="h-4 w-4" />
                   Filters
@@ -257,7 +247,7 @@ export default function PageWrapper({
                 <Button
                   // variant="outline"
                   onClick={onExport}
-                  className="flex items-center gap-2 bg-white text-black border-grey-700 border shadow hover:text-white"
+                  className="flex items-center gap-2  border shadow "
                 >
                   <Download className="h-4 w-4" />
 
@@ -268,7 +258,7 @@ export default function PageWrapper({
                 <Button
                   // variant="outline"
                   onClick={onRefresh}
-                  className="flex items-center gap-2 bg-white text-black border-grey-700 border shadow hover:text-white"
+                  className="flex items-center gap-2  border shadow "
                 >
                   <RefreshCw className="h-4 w-4" />
 

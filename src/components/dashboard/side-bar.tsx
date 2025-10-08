@@ -2,17 +2,16 @@
 
 import * as React from "react"
 import {
-    Users,
-    Gamepad,
     HelpCircle,
-    LifeBuoy,
     PhoneCall,
     SquareTerminal,
     SettingsIcon,
-    TrendingUp,
-    MoonIcon,
-    BuildingIcon,
-    User,
+    LayoutDashboard,
+    Cpu,
+    Puzzle,
+    CreditCard,
+    UserCircle,
+    Users2,
 } from "lucide-react"
 
 import { NavMain } from "./nav-main"
@@ -33,116 +32,85 @@ import {
 } from "@/components/ui/sidebar"
 
 
-import logo from "../../../public/favicon.svg"
+import logo from "@/assets/favicon.svg"
 import { Link } from "react-router-dom"
-import ROUTES from "@/routes/constants-routes"
+import ROUTES from "@/constant/route.constant"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-    const [isDarkMode, setIsDarkMode] = React.useState<boolean | null>(null);
-    const [, setLoading] = React.useState(true);
 
-    React.useEffect(() => {
-        const savedTheme = localStorage.getItem("theme");
-        if (savedTheme === "dark") {
-            document.documentElement.classList.add("dark");
-            setIsDarkMode(true);
-        } else {
-            document.documentElement.classList.remove("dark");
-            setIsDarkMode(false);
-        }
-        setLoading(false);
-    }, []);
 
-    const toggleTheme = () => {
-        if (isDarkMode === null) return;
-        const newTheme = !isDarkMode ? "dark" : "light";
-        setIsDarkMode(!isDarkMode);
-        document.documentElement.classList.toggle("dark", newTheme === "dark");
-        localStorage.setItem("theme", newTheme);
-    };
+
 
     const data = {
-    IconTitle: [
-        {
-            title: "Imrabo",
-            url: ROUTES.ROOT,
-            icon: SquareTerminal,
-            isActive: true,
-        },
+        IconTitle: [
+            {
+                title: "sensic",
+                url: ROUTES.ROOT,
+                icon: SquareTerminal,
+                isActive: true,
+            },
+        ],
 
-    ],
+        Overview: [
+            {
+                title: "Dashboard",
+                url: ROUTES.ROOT,
+                icon: LayoutDashboard,
+                isActive: true,
+            },
+        ],
 
-    navMain: [
-        {
-            title: "Devices",
-            url: ROUTES.DEVICES.LIST,
-            icon: Gamepad,
+        navMain: [
+            {
+                title: "Devices",
+                url: ROUTES.DEVICES.LIST,
+                icon: Cpu,
+            },
+            {
+                title: "Integration",
+                url: ROUTES.INTEGRATION, // Adjust route as needed
+                icon: Puzzle,
+            },
+            {
+                title: "Billing",
+                url: ROUTES.BILLING, // Adjust route
+                icon: CreditCard,
+            },
 
-        },
-        {
-            title: "Members",
-            url: ROUTES.MEMBERS,
-            icon: Users,
+            {
+                title: "Users",
+                url: ROUTES.USERS, // Add this to your routes if missing
+                icon: Users2,
+            },
+            {
+                title: "Settings",
+                url: ROUTES.SETTINGS,
+                icon: SettingsIcon,
+            },
+        ],
 
-        },
-        {
-            title: "Usages",
-            url: '',
-            icon: TrendingUp,
+        support: [
+            {
+                title: "Contact",
+                url: ROUTES.CONTACT,
+                icon: PhoneCall,
+            },
+            {
+                title: "FAQs",
+                url: ROUTES.FAQs,
+                icon: HelpCircle,
+            },
+        ],
 
-        },
-        {
-            title: "Settings",
-            url: ROUTES.SETTING,
-            icon: SettingsIcon,
+        footer: [
 
-        },
-    ],
-    Overview: [
-        {
-            title: "Dashboard",
-            url: ROUTES.ROOT,
-            icon: SquareTerminal,
-            isActive: true,
-        },
-
-    ],
-    support: [
-        {
-            title: "Help Center",
-            url: ROUTES.HELP_CENTER,
-            icon: LifeBuoy,
-        },
-        {
-            title: "Contact",
-            url: ROUTES.CONTACT,
-            icon: PhoneCall,
-        },
-        {
-            title: "FAQs",
-            url: ROUTES.FAQs,
-            icon: HelpCircle,
-        },
-    ],
-    footer: [
-        {
-            title: "Dark Mode",
-            icon: MoonIcon,
-            onclick: () =>  toggleTheme(),
-        },
-        {
-            title: "Organization",
-            url: ROUTES.CONTACT,
-            icon: BuildingIcon,
-        },
-        {
-            title: "Profile",
-            url: ROUTES.FAQs,
-            icon: User,
-        },
-    ],
-
-}
+            {
+                title: "Profile",
+                url: ROUTES.PROFILE,
+                icon: UserCircle,
+            },
+        ],
+    };
 
 
     return (

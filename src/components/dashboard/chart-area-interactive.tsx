@@ -175,16 +175,16 @@ export function ChartAreaInteractive() {
             type="single"
             value={timeRange}
             onValueChange={setTimeRange}
-            variant='default'
+            variant='outline'
             className="@[767px]/card:flex hidden"
           >
-            <ToggleGroupItem value="90d" className="h-8 px-2.5">
+            <ToggleGroupItem variant='outline' value="90d" className="h-8 px-2.5">
               Last 3 months
             </ToggleGroupItem>
-            <ToggleGroupItem value="30d" className="h-8 px-2.5">
+            <ToggleGroupItem variant='outline' value="30d" className="h-8 px-2.5">
               Last 30 days
             </ToggleGroupItem>
-            <ToggleGroupItem value="7d" className="h-8 px-2.5">
+            <ToggleGroupItem variant='outline' value="7d" className="h-8 px-2.5">
               Last 7 days
             </ToggleGroupItem>
           </ToggleGroup>
